@@ -9,7 +9,6 @@ export class FakeMediaDurationHandler implements IMediaHandler {
     filePath: string,
     _ffmpegPath: string,
   ): Promise<{ duration: number } | { error: string }> {
-    void _ffmpegPath;
     const duration = this.durations.get(filePath);
     if (duration === undefined) {
       return { duration: 0 };

@@ -5,6 +5,9 @@ import os from 'os';
 import path from 'path';
 
 process.env.GLOBAL_PASSWORD = '';
+process.env.SYSTEM_USER = '';
+process.env.SYSTEM_PASSWORD = '';
+process.env.ALLOWED_FS_ROOTS = '';
 // Code under test that encrypts (e.g. the media caches) creates a master key
 // on first use: keep it out of the working directory.
 if (!process.env.MASTER_KEY_DIR) {
