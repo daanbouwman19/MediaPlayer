@@ -8,7 +8,6 @@ export class FakeWorkerService implements IWorkerService {
     directories: string[];
     tokens: unknown;
   }): Promise<Album[]> {
-    void _params;
     return this.result;
   }
 

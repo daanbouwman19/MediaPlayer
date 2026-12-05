@@ -504,8 +504,13 @@ describe('VideoPlayer Coverage', () => {
   });
 
   it('clears the parent video element and releases the source on unmount', async () => {
+    const onVideoElement = vi.fn();
     const wrapper = mount(VideoPlayer, {
-      props: { ...defaultProps, src: 'test.mp4' },
+      props: {
+        ...defaultProps,
+        src: 'test.mp4',
+        'onUpdate:video-element': onVideoElement,
+      },
     });
     const video = wrapper.find('video').element as HTMLVideoElement;
     video.pause = vi.fn();
@@ -513,8 +518,7 @@ describe('VideoPlayer Coverage', () => {
 
     wrapper.unmount();
 
-    const updates = wrapper.emitted('update:video-element')!;
-    expect(updates[updates.length - 1]).toEqual([null]);
+    expect(onVideoElement).toHaveBeenLastCalledWith(null);
     expect(video.getAttribute('src')).toBeNull();
     expect(video.load).toHaveBeenCalled();
   });

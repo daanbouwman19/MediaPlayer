@@ -220,17 +220,20 @@ describe('VRVideoPlayer playback wiring', () => {
   });
 
   it('releases hls.js, the source and the parent reference on unmount', async () => {
+    const onVideoElement = vi.fn();
     const wrapper: VueWrapper<any> = await mountPlayer({
       src: '/api/hls/master.m3u8?file=movie.mkv',
+      'onUpdate:video-element': onVideoElement,
     });
     const hls = hlsInstances[0];
-    expect(wrapper.emitted('update:video-element')![0]).toEqual([video]);
+    expect(onVideoElement).toHaveBeenCalledWith(video);
 
-    // (VTU clears the recorded events when unmounting.)
+    // @vue/test-utils 2.6+ clears events emitted during unmount from emitted(),
+    // so observe unmount emission via the listener prop.
     wrapper.unmount();
 
     expect(hls.destroy).toHaveBeenCalled();
-    expect(wrapper.emitted('update:video-element')).toEqual([[null]]);
+    expect(onVideoElement).toHaveBeenLastCalledWith(null);
     expect(video.pause).toHaveBeenCalled();
     expect(video.load).toHaveBeenCalled();
 

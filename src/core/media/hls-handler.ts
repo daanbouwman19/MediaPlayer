@@ -197,11 +197,14 @@ export async function serveHlsSegment(
     return;
   }
 
-  // The name pattern above already rules out traversal; this containment
-  // check is the sanitiser CodeQL js/path-injection recognises.
-  const segmentPath = path.resolve(sessionDir, segmentName);
-  const relPath = path.relative(sessionDir, segmentPath);
-  if (relPath.startsWith('..') || path.isAbsolute(relPath)) {
+  // The name pattern above already rules out traversal; this prefix
+  // containment check is the sanitiser CodeQL js/path-injection recognises.
+  const resolvedSessionDir = path.resolve(sessionDir);
+  const rootPrefix = resolvedSessionDir.endsWith(path.sep)
+    ? resolvedSessionDir
+    : resolvedSessionDir + path.sep;
+  const segmentPath = path.resolve(resolvedSessionDir, segmentName);
+  if (!segmentPath.startsWith(rootPrefix)) {
     res.status(400).send('Invalid segment name');
     return;
   }

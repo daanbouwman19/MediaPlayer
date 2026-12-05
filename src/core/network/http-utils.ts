@@ -1,6 +1,6 @@
 import type { ServerResponse } from 'http';
 import type { Readable } from 'stream';
-import rangeParser from 'range-parser';
+import { parse as parseRange } from 'range-parser';
 
 export interface HttpRange {
   /** First byte to send. */
@@ -43,15 +43,21 @@ export function parseHttpRange(
     return full;
   }
 
-  const ranges = rangeParser(totalSize, rangeHeader);
+  const result = parseRange(totalSize, rangeHeader);
+
+  // Malformed range set (even if another range in the list parsed): ignore the header.
+  if ((result.code & 1) !== 0) {
+    return full;
+  }
+
+  const first = result.ranges[0];
 
   // Unsatisfiable range (e.g. requesting bytes past the end of the file).
-  if (ranges === -1) {
+  if (!first && (result.code & 2) !== 0) {
     return { start: 0, end: 0, partial: false, error: true };
   }
 
-  // Malformed range set: ignore the header.
-  const first = ranges === -2 ? undefined : ranges[0];
+  // Empty satisfiable range (e.g. nonzero suffix on a zero-length file).
   if (!first) {
     return full;
   }
