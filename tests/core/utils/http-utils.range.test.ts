@@ -59,6 +59,16 @@ describe('parseHttpRange', () => {
       expected: FULL,
     },
     {
+      name: 'ignores a multi-range header containing a malformed range',
+      header: 'bytes=0-99, abc',
+      expected: FULL,
+    },
+    {
+      name: 'ignores a multi-range header containing a reversed range',
+      header: 'bytes=0-99, 50-20',
+      expected: FULL,
+    },
+    {
       name: 'ignores ranges in a unit other than bytes (RFC 9110)',
       header: 'items=0-5',
       expected: FULL,

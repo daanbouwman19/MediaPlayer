@@ -44,14 +44,20 @@ export function parseHttpRange(
   }
 
   const result = parseRange(totalSize, rangeHeader);
+
+  // Malformed range set (even if another range in the list parsed): ignore the header.
+  if ((result.code & 1) !== 0) {
+    return full;
+  }
+
   const first = result.ranges[0];
 
   // Unsatisfiable range (e.g. requesting bytes past the end of the file).
-  if (!first && (result.code & 2) !== 0 && (result.code & 1) === 0) {
+  if (!first && (result.code & 2) !== 0) {
     return { start: 0, end: 0, partial: false, error: true };
   }
 
-  // Malformed range set: ignore the header.
+  // Empty satisfiable range (e.g. nonzero suffix on a zero-length file).
   if (!first) {
     return full;
   }
